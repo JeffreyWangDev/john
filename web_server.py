@@ -56,14 +56,13 @@ async def home(request: Request):
     user = request.session.get('user')
     if user:
         return RedirectResponse(url="/issues")
-    return templates.TemplateResponse("login.html", {"request": request})
+    return templates.TemplateResponse(request, "login.html")
 
 
 @app.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request, error: Optional[str] = None):
     """Show login form"""
-    return templates.TemplateResponse("login.html", {
-        "request": request,
+    return templates.TemplateResponse(request, "login.html", {
         "error": error
     })
 
@@ -97,8 +96,7 @@ async def list_issues(request: Request, user: dict = Depends(get_current_user)):
     db = get_db()
     try:
         issues = db.query(Issue).filter(Issue.deleted_at == None).order_by(Issue.created_at.desc()).all()
-        return templates.TemplateResponse("issues.html", {
-            "request": request,
+        return templates.TemplateResponse(request, "issues.html", {
             "issues": issues,
             "user": user
         })
@@ -312,8 +310,7 @@ async def list_programs(request: Request, user: dict = Depends(get_current_user)
     db = get_db()
     try:
         programs = db.query(Program).filter(Program.deleted_at == None).order_by(Program.created_at.desc()).all()
-        return templates.TemplateResponse("programs.html", {
-            "request": request,
+        return templates.TemplateResponse(request, "programs.html", {
             "programs": programs,
             "user": user
         })
